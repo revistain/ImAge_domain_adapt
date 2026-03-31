@@ -5,5 +5,5 @@ figures/
 gap_analysis/
 test/
 analyze_gap_axes.py
-tsne_vis.py
+tsne_viz.py
 __pycache__/
