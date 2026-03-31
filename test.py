@@ -7,7 +7,7 @@ from tqdm import tqdm
 from torch.utils.data import DataLoader
 from torch.utils.data.dataset import Subset
 
-def test(args, eval_ds, model, test_method="hard_resize", pca=None):
+def test(args, eval_ds, model, test_method="hard_resize", pca=None, return_features=False):
     """Compute features of the given dataset and compute the recalls."""
     
     assert test_method in ["hard_resize", "single_query", "central_crop", "five_crops",
@@ -60,7 +60,11 @@ def test(args, eval_ds, model, test_method="hard_resize", pca=None):
     
     queries_features = all_features[eval_ds.database_num:]
     database_features = all_features[:eval_ds.database_num]
-    
+
+    if return_features:
+        db_feats_copy = database_features.copy()
+        q_feats_copy  = queries_features.copy()
+
     faiss_index = faiss.IndexFlatL2(args.features_dim)
     faiss_index.add(database_features)
     del database_features, all_features
@@ -81,4 +85,6 @@ def test(args, eval_ds, model, test_method="hard_resize", pca=None):
     recalls = recalls / eval_ds.queries_num * 100
 
     recalls_str = ", ".join([f"R@{val}: {rec:.1f}" for val, rec in zip(args.recall_values, recalls)])
+    if return_features:
+        return recalls, recalls_str, db_feats_copy, q_feats_copy
     return recalls, recalls_str

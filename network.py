@@ -19,7 +19,7 @@ class VPRmodel(nn.Module):
         if not self.aggregator:  #  ImAge with no extra aggregator
             assert args.num_learnable_aggregation_tokens >= 0
             self.num_learnable_aggregation_tokens = args.num_learnable_aggregation_tokens
-            self.learnable_aggregation_tokens = nn.Parameter(torch.zeros(1, args.num_learnable_aggregation_tokens, 768)) if args.num_learnable_aggregation_tokens else None
+            self.learnable_aggregation_tokens = nn.Parameter(torch.zeros(1, args.num_learnable_aggregation_tokens, self.backbone.embed_dim)) if args.num_learnable_aggregation_tokens else None
             self.insertion_pos = args.freeze_te
             if self.learnable_aggregation_tokens is not None:
                 torch.nn.init.normal_(self.learnable_aggregation_tokens, std=1e-6)
@@ -79,9 +79,11 @@ def get_aggregator(args):
 
 def get_backbone(args):
     if args.backbone.startswith("dinov2"):
-        from backbone.vision_transformer import vit_base
-        backbone = vit_base(patch_size=14, img_size=518, init_values=1, block_chunks=0, num_register_tokens=4)
-        if not args.resume:
+        from backbone.vision_transformer import vit_small, vit_base, vit_large
+        size = getattr(args, "backbone_size", "b")
+        _vit_fn = {"s": vit_small, "b": vit_base, "l": vit_large}[size]
+        backbone = _vit_fn(patch_size=14, img_size=518, init_values=1, block_chunks=0, num_register_tokens=4)
+        if not args.resume and not getattr(args, 'finetune', None):
             model_dict = backbone.state_dict()
             state_dict = torch.load(args.foundation_model_path)
             model_dict.update(state_dict.items())
