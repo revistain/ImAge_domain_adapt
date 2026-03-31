@@ -27,10 +27,10 @@ python3 train.py \
     --cache_refresh_rate=1000 \
     --queries_per_epoch=2000 \
     --margin=0.1 \
-    --gap_lambda=1.0 \
-    --gap_k=50 \
+    --gap_lambda=0.1 \
+    --gap_k=20 \
     --gap_max_pairs=2000 \
-    --save_dir=gap_lambda1.0_k50
+    --save_dir=gap_lambda0.1_k20
 
 # gap_lambda 실험값 참고:
 #   0.01 : triplet loss 영향 최소화
